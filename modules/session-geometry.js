@@ -1,10 +1,10 @@
-/** Session geometry sampler. Stages 435-442. Paste not rewritten. No secrets.
- *  session hash beec41f1 / living hash 7cd81012 / stages 439-442
+/** Session geometry sampler. Stages 435-443. Paste not rewritten. No secrets.
+ *  session hash beec41f1 / living hash 7cd81012 / stages 439-443
  *  four cases + gravity / weave / lerp holds
  */
 export const SESSION_HASH = 'beec41f1';
 export const LIVING_HASH = '7cd81012';
-export const STAGE = 442;
+export const STAGE = 443;
 
 export function sampleInfinity(theta, phi, major, minor, t, idx) {
   // Lemniscate of Bernoulli mathematical mapping
