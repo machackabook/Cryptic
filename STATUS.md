@@ -1,6 +1,6 @@
 # Cryptic Runtime Status
 
-## v0.9.6 — Stage 442 Gravity / Weave / Target Geometry
+## v0.9.7 — Stage 444 Adaptive Lerp / Geometry Kernel Enhancement
 
 ### Public command surfaces
 
@@ -27,7 +27,8 @@ Verified repository structure now includes:
 - Nodes surface;
 - Welcome Sentience surface;
 - Stage 438: infinity Lemniscate of Bernoulli sampler integrated into orbital particle field (subset of 3600 points).
-- Stages 439-442: gravityPull theta scaling, targetState.geometry switch, lerp, toroidalWeave minor compiled as samplers.
+- Stages 439-443: gravityPull theta scaling, targetState.geometry switch, lerp, toroidalWeave minor compiled as samplers.
+- Stage 444: adaptive lerp (gravity-scaled factor) + vector reuse hint from connecting update(t) paste. Kernel fidelity held.
 
 The historical WSS panel used synthetic timer-generated traffic labels. The public implementation does not treat that as production evidence; it uses Cryptic ledger/telemetry/route/gateway state instead.
 
@@ -35,7 +36,7 @@ The historical WSS panel used synthetic timer-generated traffic labels. The publ
 
 The normal dashboard remains modular through `modules/manifest.json`. Magic Window uses HTMX static-fragment swaps so the surrounding visualizer/window remains mounted while the central capability surface changes.
 
-`modules/session-geometry.js` exports sampleInfinity, sampleHamiltonianXZ, sampleTorusTube, sampleTriangularYLane, sampleGravityTheta, sampleMinorFromWeave, sampleTargetGeometry, lerpHint. Holds verified for stages 435-442. Paste not rewritten.
+`modules/session-geometry.js` exports sampleInfinity, sampleHamiltonianXZ, sampleTorusTube, sampleTriangularYLane, sampleGravityTheta, sampleMinorFromWeave, sampleTargetGeometry, lerpHint, sampleAdaptiveLerp. Holds verified for stages 435-444. Paste not rewritten.
 
 ### Security boundary
 

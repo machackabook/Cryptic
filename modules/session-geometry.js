@@ -1,10 +1,10 @@
-/** Session geometry sampler. Stages 435-443. Paste not rewritten. No secrets.
- *  session hash beec41f1 / living hash 7cd81012 / stages 439-443
- *  four cases + gravity / weave / lerp holds
+/** Session geometry sampler. Stages 435-444. Paste not rewritten. No secrets.
+ *  session hash beec41f1 / living hash 7cd81012 / stages 439-444
+ *  four cases + gravity / weave / adaptive lerp holds
  */
 export const SESSION_HASH = 'beec41f1';
 export const LIVING_HASH = '7cd81012';
-export const STAGE = 443;
+export const STAGE = 444;
 
 export function sampleInfinity(theta, phi, major, minor, t, idx) {
   // Lemniscate of Bernoulli mathematical mapping
@@ -77,6 +77,12 @@ export function lerpHint(current, target, factor = 0.05) {
   return current + (target - current) * factor;
 }
 
+// Stage 444: adaptive lerp scaling with gravityPull for responsiveness
+export function sampleAdaptiveLerp(current, target, gravityPull = 1.0, baseFactor = 0.05) {
+  const factor = Math.min(0.2, baseFactor * (0.5 + gravityPull * 0.5));
+  return lerpHint(current, target, factor);
+}
+
 /**
  * State space slice sampler:
  * Sₙ(t) = { xₙ, yₙ, zₙ=nΔz, τ=t, p, α, stateₙ } | O=(0,0,0)
@@ -107,6 +113,7 @@ export function sessionGeometryHolds() {
   const gTheta = sampleGravityTheta(0, 1.0, 0);
   const minorW = sampleMinorFromWeave(1.0);
   const targetInf = sampleTargetGeometry('infinity', Math.PI / 2, 0, 10, 3, 0, 0);
+  const adaptive = sampleAdaptiveLerp(0, 10, 1.0);
   return {
     stage: STAGE,
     session: SESSION_HASH,
@@ -118,6 +125,7 @@ export function sessionGeometryHolds() {
     gravityThetaScale: Math.abs(gTheta - 0.01) < 1e-9,
     weaveMinor: minorW === 5,
     targetSwitchInfinity: Math.abs(targetInf.x) < 1e-9 && Math.abs(targetInf.z) < 1e-9,
+    adaptiveLerpPositive: adaptive > 0 && adaptive < 10,
     pasteRewritten: false,
     secrets: false,
   };
