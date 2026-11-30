@@ -45,8 +45,9 @@ test("lease expiry fails only sessions that stopped heartbeating", () => {
   registry.transition("live", "CONNECTED");
   registry.transition("live", "WORKING");
   registry.transition("lost", "CONNECTED");
+  now += 50;
   registry.heartbeat("live", { acceptedShares: 1 });
-  now += 101;
+  now += 51;
   assert.deepEqual(registry.reapExpired(), ["lost"]);
   assert.equal(registry.get("live").state, "WORKING");
   assert.equal(registry.get("lost").lastError, "SESSION_LEASE_EXPIRED");
