@@ -50,3 +50,16 @@ test('rejects tampering and unauthorized mining receipts',async()=>{
     assert.equal((await verifyCCPPLedger(file)).valid,false);
   }finally{await rm(dir,{recursive:true,force:true});}
 });
+
+test('missing ledger and noncanonical records fail closed',async()=>{
+  const dir=await mkdtemp(path.join(os.tmpdir(),'ccpp-'));
+  try{
+    const file=path.join(dir,'missing.jsonl');
+    assert.equal((await verifyCCPPLedger(file)).valid,false);
+    const row=record(0,'0'.repeat(64),{action:'ingest'});
+    await writeFile(file,JSON.stringify(row)+'\\n');
+    const result=await verifyCCPPLedger(file);
+    assert.equal(result.valid,false);
+    assert.equal(result.reason,'record_not_canonical');
+  }finally{await rm(dir,{recursive:true,force:true});}
+});
