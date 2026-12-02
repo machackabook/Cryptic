@@ -1,7 +1,7 @@
 {
   "schema": "cryptic.unified-miner.manifest.v1",
   "architecture_id": "AE.GAIA.NEXUS.MINERVA.FLUBBER",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "repository": "machackabook/Cryptic",
   "execution_state": "PREFLIGHT_ONLY",
   "mining_enabled": false,
@@ -101,6 +101,11 @@
       "id": "CODEXOLVER",
       "role": "solver-adapter-registry",
       "status": "source-definition-required"
+    },
+    {
+      "id": "CCPP",
+      "role": "universal-computation-admission-and-data-handling-policy",
+      "status": "contract-only-backend-adapter-available"
     }
   ],
   "storage": {
@@ -115,5 +120,11 @@
     "public_repo_contains_secrets": false,
     "provider_ruleset_required_before_pool_adapter": true,
     "signed_manifest_and_artifact_hash_required_for_downloads": true
+  },
+  "computation_policy": {
+    "file": "miner/ccpp-policy.json",
+    "schema": "CRYPTIC-COMPUTATION-POLICY/1",
+    "required_before_execution": true,
+    "status": "CONTRACT_ONLY"
   }
 }

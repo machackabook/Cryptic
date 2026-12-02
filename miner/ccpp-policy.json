@@ -1,0 +1,85 @@
+{
+  "schema": "CRYPTIC-COMPUTATION-POLICY/1",
+  "status": "CONTRACT_ONLY",
+  "required_before_execution": true,
+  "implementation": {
+    "repository": "Azazeleous/CRYPTIC",
+    "module": "src/cryptic_policy/ccpp.py",
+    "mining_adapter": "CCPPMiningAdapter",
+    "pool_service_adapter": "CCPPMiningAdapter.submit_share",
+    "general_service_guard": "CCPPGuard"
+  },
+  "universal_preflight_gates": [
+    "IDENTITY",
+    "CAPABILITY",
+    "SCOPE",
+    "PROVENANCE",
+    "RESOURCE_BOUNDS",
+    "ALGORITHM",
+    "CLASSIFICATION",
+    "EGRESS"
+  ],
+  "universal_postflight_gates": [
+    "RESULT_VERIFICATION",
+    "VERIFICATION_EVIDENCE"
+  ],
+  "reversible_admission": {
+    "expression": "ADMIT(F^-1)=B AND P AND D AND V",
+    "gates": {
+      "B": "Bijectivity proven over declared domain and codomain",
+      "P": "All constants, keys, masks, moduli, rotations, and parameters preserved",
+      "D": "Operation order, lane dependencies, and state relationships preserved",
+      "V": "Independent round-trip verification with verifier identity and receipt"
+    },
+    "unknown_evidence": "HOLD",
+    "conditional_recovery_requires_declared_side_information": true,
+    "applies_to_cryptographic_hash_preimages": false
+  },
+  "data_pipeline": {
+    "stages": [
+      "IDENTIFY",
+      "AUTHENTICATE",
+      "CLASSIFY",
+      "PROVENANCE",
+      "BOUND",
+      "SEGMENT",
+      "PROTECT",
+      "COMPUTE",
+      "VERIFY",
+      "RECEIPT",
+      "LEDGER"
+    ],
+    "classifications": [
+      "PUBLIC",
+      "INTERNAL",
+      "CONFIDENTIAL",
+      "RESTRICTED"
+    ],
+    "output_classification_downgrade_allowed": false,
+    "source_digest": "SHA-256",
+    "max_input_bytes": 67108864,
+    "max_segment_bytes": 4194304,
+    "max_segments": 4096
+  },
+  "encryption": {
+    "provider": "AES-256-GCM",
+    "key_source": "EXTERNAL_OS_KEYSTORE_KMS_OR_HSM",
+    "key_material_in_receipts": false,
+    "custom_reversible_transform_is_encryption": false,
+    "post_quantum": false
+  },
+  "receipts": {
+    "event_type": "cryptic.ccpp.receipt",
+    "append_ack_required": true,
+    "require_64_character_record_hash": true,
+    "raw_source_and_secrets_in_receipt": false
+  },
+  "rollout": {
+    "execution_state": "PREFLIGHT_ONLY",
+    "mining_enabled": false,
+    "candidate_search_enabled": false,
+    "pool_connections_enabled": false,
+    "wallet_or_payout_operations_enabled": false,
+    "direct_legacy_bypass_allowed_for_production": false
+  }
+}

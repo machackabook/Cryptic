@@ -2,7 +2,7 @@
 
 **Project:** CRYPTIC / GAIA-NEXUS / MINERVA / FLUBBER  
 **Architecture ID:** `AE.GAIA.NEXUS.MINERVA.FLUBBER`  
-**Specification:** 1.0.0  
+**Specification:** 1.1.0  
 **Repository baseline:** `machackabook/Cryptic` (`main`)  
 **Execution status:** PRE-FLIGHT SPECIFICATION ONLY — no mining, candidate search, pool connection, wallet operation, or hash inversion is started by this specification.
 
@@ -154,6 +154,57 @@ Each pool/provider gets a separately sourced, versioned ruleset record. A provid
 - reviewer, evidence links, unresolved questions, and approval status.
 
 Do not infer that a provider permits a particular user, device, jurisdiction, or payout method from a marketing page. Do not store wallet secrets or payout credentials in this public repository. Pool adapters remain disabled until the ruleset and eligibility review is complete.
+
+## 12A. Cryptic Computation Procedures and Policy (CCPP)
+
+CCPP is the shared admission and data-handling contract for this miner and its
+GAIA/NEXUS/ADAM/SOS-facing adapters. The canonical executable policy currently
+lives in `Azazeleous/CRYPTIC/src/cryptic_policy/ccpp.py`; this repository
+records the contract in `miner/ccpp-policy.json`.
+
+Before any privileged or external computation, the caller must pass the
+universal gates: IDENTITY, CAPABILITY, SCOPE, PROVENANCE, RESOURCE_BOUNDS,
+ALGORITHM, CLASSIFICATION, and EGRESS. A completed computation must then pass
+RESULT_VERIFICATION and VERIFICATION_EVIDENCE. Missing, malformed, unknown,
+or over-budget evidence is HOLD, never PASS.
+
+The inverse rule is mandatory and exact:
+
+`ADMIT(F^-1) = B AND P AND D AND V`
+
+- B: bijectivity is established over the declared domain and codomain.
+- P: all constants, keys, masks, moduli, rotations, and other parameters are preserved.
+- D: operation order, lane dependencies, and state relationships are preserved.
+- V: an independent verifier records a round trip, verifier identity, and receipt.
+
+This is a reversible-transform admission rule, not a claim that SHA-256 or
+SHA-256d can be inverted. Conditional recovery requiring side information must
+declare that information and its domain. A candidate found by search is
+reported as a search match, not as a universal inverse.
+
+The data path is:
+`IDENTIFY → AUTHENTICATE → CLASSIFY → PROVENANCE → BOUND → SEGMENT → PROTECT → COMPUTE → VERIFY → RECEIPT → LEDGER`.
+
+Data classes are PUBLIC, INTERNAL, CONFIDENTIAL, and RESTRICTED. Output
+classification cannot be downgraded. Segmentation is bounded and digest-backed.
+Authenticated encryption uses a vetted AEAD provider (AES-256-GCM in the
+current reference adapter) with keys held by an external OS keystore/KMS/HSM;
+keys never enter source files or receipts. A reversible custom transform is
+not encryption, and a digest is not a reversible encoding.
+
+The backend adapters are:
+- `CCPPMiningAdapter.mine(...)` around the unified mining engine.
+- `CCPPMiningAdapter.submit_share(...)` around the pool coordinator, with
+  worker identity supplied by authenticated transport/middleware.
+- `CCPPGuard.execute(...)` for SOS, Atlas, memory, ingestion, and other
+  bounded callbacks.
+
+This repository's miner manifest remains `PREFLIGHT_ONLY`. Adding the policy
+contract does not enable candidate search, pool connections, wallet handling,
+or payouts. Production promotion requires the adapters to be wired at every
+entry point, an append-only ledger acknowledgement, and independent tests.
+Authorized chat-history ingestion must use user-supplied exports or approved
+connectors; do not scrape hidden browser state or infer account-wide access.
 
 ## 13. Initial execution gate
 
