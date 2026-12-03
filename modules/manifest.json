@@ -1,5 +1,5 @@
 {
-  "version": "0.9.2",
+  "version": "0.9.3",
   "modules": [
     {
       "id": "visualizer",
@@ -139,6 +139,12 @@
       "title": "GSEL WAVE // HUE GRADIENT ENGINE",
       "file": "./modules/gsel.html",
       "controller": "./modules/gsel.js"
+    },
+    {
+      "id": "mining",
+      "title": "CRYPTIC // UNIVERSAL MINING & DISCOVERY",
+      "file": "./modules/mining.html",
+      "controller": "./modules/mining.js"
     }
   ]
 }
