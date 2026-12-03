@@ -115,21 +115,5 @@
     "public_repo_contains_secrets": false,
     "provider_ruleset_required_before_pool_adapter": true,
     "signed_manifest_and_artifact_hash_required_for_downloads": true
-  },
-  "discovery_orchestration": {
-    "schema": "cryptic.universal-mining.v1",
-    "status": "dashboard_contract_added",
-    "domains": [
-      "knowledge",
-      "repository",
-      "data",
-      "digital_asset",
-      "computational",
-      "infrastructure"
-    ],
-    "adapter_policy": "registered_read_only_only",
-    "execution": "requires_connected_local_adapter",
-    "default_limit": 100,
-    "max_limit": 1000
   }
 }
