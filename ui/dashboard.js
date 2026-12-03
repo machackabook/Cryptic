@@ -130,3 +130,35 @@ boot().catch(error=>{
   window.dispatchEvent(new CustomEvent('cryptic:boot-failure',{detail:{message:String(error?.message||'Unknown').slice(0,240)}}))
 });
 
+
+
+// Additive extension-manifest loader. The canonical manifest and all existing
+// dashboard modules remain untouched; extensions mount only after base boot.
+window.addEventListener('cryptic:dashboard-ready', async () => {
+  try {
+    const response = await fetch('./modules/manifest.extensions.json', { cache: 'no-store' });
+    if (!response.ok) throw new Error('extension_manifest_http_' + response.status);
+    const extensionManifest = await response.json();
+    if (extensionManifest?.schema !== 'cryptic.module-extension-manifest.v1' ||
+        !Array.isArray(extensionManifest.modules)) {
+      throw new Error('extension_manifest_schema_invalid');
+    }
+    const mountedExtensions = [];
+    for (const spec of extensionManifest.modules) {
+      if (!spec || typeof spec.id !== 'string' ||
+          typeof spec.file !== 'string' || typeof spec.controller !== 'string') continue;
+      if (manifest.modules.some(existing => existing.id === spec.id)) continue;
+      manifest.modules.push(spec);
+      await mountBase(spec);
+      mountedExtensions.push(spec.id);
+    }
+    window.dispatchEvent(new CustomEvent('cryptic:extensions-ready', {
+      detail: { ids: mountedExtensions, version: extensionManifest.version }
+    }));
+  } catch (error) {
+    console.warn('[Cryptic] additive extension load failed', error);
+    window.dispatchEvent(new CustomEvent('cryptic:extension-load-failure', {
+      detail: { message: String(error?.message || 'unknown').slice(0, 200) }
+    }));
+  }
+}, { once: true });
