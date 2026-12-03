@@ -139,13 +139,6 @@
       "title": "GSEL WAVE // HUE GRADIENT ENGINE",
       "file": "./modules/gsel.html",
       "controller": "./modules/gsel.js"
-    },
-    {
-      "id": "mining",
-      "title": "CRYPTIC // UNIVERSAL MINING & DISCOVERY",
-      "file": "./modules/mining.html",
-      "controller": "./modules/mining.js"
     }
-  ],
-  "universal_mining_dashboard_version": "1.0.0"
+  ]
 }
