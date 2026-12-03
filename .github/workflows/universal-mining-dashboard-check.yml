@@ -1,0 +1,32 @@
+name: Universal Mining Dashboard Checks
+on:
+  push:
+    branches: [main, "enhancement/**", "feature/**"]
+    paths:
+      - "modules/mining.*"
+      - "modules/manifest.json"
+      - "miner/manifest.json"
+      - ".github/workflows/universal-mining-dashboard-check.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "modules/mining.*"
+      - "modules/manifest.json"
+      - "miner/manifest.json"
+      - ".github/workflows/universal-mining-dashboard-check.yml"
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check module syntax
+        run: node --check modules/mining.js
+      - name: Validate module and mining manifests
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('modules/manifest.json','utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('miner/manifest.json','utf8'))"
