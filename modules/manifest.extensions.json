@@ -1,0 +1,12 @@
+{
+  "schema": "cryptic.module-extension-manifest.v1",
+  "version": "1.0.0",
+  "modules": [
+    {
+      "id": "mining",
+      "title": "CRYPTIC // UNIVERSAL MINING & DISCOVERY",
+      "file": "./modules/mining.html",
+      "controller": "./modules/mining.js"
+    }
+  ]
+}
