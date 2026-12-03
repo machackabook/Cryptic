@@ -1,12 +1,18 @@
 {
   "schema": "cryptic.module-extension-manifest.v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "modules": [
     {
       "id": "mining",
       "title": "CRYPTIC // UNIVERSAL MINING & DISCOVERY",
       "file": "./modules/mining.html",
       "controller": "./modules/mining.js"
+    },
+    {
+      "id": "geometry",
+      "title": "CRYPTIC // RIEMANNIAN FIELD LAB",
+      "file": "./modules/geometry.html",
+      "controller": "./modules/geometry.js"
     }
   ]
 }
