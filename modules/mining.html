@@ -1,0 +1,32 @@
+<div class="module-content">
+  <div class="telemetry-hero">
+    <div>
+      <span class="kicker">CRYPTIC // UNIVERSAL MINING</span>
+      <div class="metric" id="miningDomainCount">6</div>
+      <span class="muted">discovery domains</span>
+    </div>
+    <div class="telemetry-ring"><span id="miningStatus">PREFLIGHT</span></div>
+  </div>
+  <div id="miningDomains" class="mini-grid" aria-live="polite"></div>
+  <form id="miningForm">
+    <label for="miningDomain">DISCOVERY DOMAIN</label>
+    <select id="miningDomain">
+      <option value="knowledge">Knowledge</option>
+      <option value="repository">Repository</option>
+      <option value="data">Data</option>
+      <option value="digital_asset">Digital assets</option>
+      <option value="computational">Computational</option>
+      <option value="infrastructure">Infrastructure</option>
+    </select>
+    <label for="miningQuery">PUBLIC IDENTIFIER / SEARCH TERM</label>
+    <input id="miningQuery" type="text" maxlength="256" autocomplete="off" placeholder="Public address, transaction hash, repository, or topic">
+    <label for="miningLimit">MAXIMUM OBSERVATIONS (1–1000)</label>
+    <input id="miningLimit" type="number" min="1" max="1000" value="100">
+    <div class="toolbar">
+      <button class="action gold" id="miningRun" type="submit">RUN READ-ONLY DISCOVERY</button>
+      <button class="action" id="miningRefresh" type="button">REFRESH CAPABILITIES</button>
+    </div>
+  </form>
+  <p class="muted" id="miningBoundary">Read-only discovery only. No private keys, seed phrases, signing, wallet unlocking, transfers, or provider credentials.</p>
+  <pre id="miningOutput" role="status" aria-live="polite">No discovery request has been made. Adapter availability is checked at runtime.</pre>
+</div>
