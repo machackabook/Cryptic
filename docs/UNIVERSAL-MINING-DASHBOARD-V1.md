@@ -6,8 +6,8 @@ The modular dashboard adds a dedicated `mining` panel without replacing existing
 
 - `modules/mining.html` — six-domain operator panel.
 - `modules/mining.js` — capability inspection and explicit read-only request routing.
-- `modules/manifest.json` — additive module registration.
-- `miner/manifest.json` — additive discovery capability declaration.
+- `modules/manifest.extensions.json` — additive module registration, loaded after the canonical dashboard boot.
+- `miner/discovery-manifest.json` — additive discovery capability declaration; the existing preflight miner manifest is preserved.
 - `.github/workflows/universal-mining-dashboard-check.yml` — syntax and manifest validation.
 
 ## Domains
