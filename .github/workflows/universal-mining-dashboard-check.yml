@@ -4,6 +4,7 @@ on:
     branches: [main, "enhancement/**", "feature/**"]
     paths:
       - "modules/mining.*"
+      - "modules/geometry.*"
       - "modules/manifest.extensions.json"
       - "miner/discovery-manifest.json"
       - "ui/dashboard.js"
@@ -29,6 +30,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check modules/mining.js
+          node --check modules/geometry.js
           node --check ui/dashboard.js
       - name: Validate additive extension manifests
         run: |
