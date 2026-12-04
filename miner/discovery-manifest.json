@@ -1,0 +1,20 @@
+{
+  "schema": "cryptic.universal-mining.v1",
+  "version": "1.0.0",
+  "status": "dashboard_contract_added",
+  "domains": [
+    "knowledge",
+    "repository",
+    "data",
+    "digital_asset",
+    "computational",
+    "infrastructure"
+  ],
+  "adapter_policy": "registered_read_only_only",
+  "execution": "requires_connected_local_adapter",
+  "default_limit": 100,
+  "max_limit": 1000,
+  "pool_mining_enabled": false,
+  "wallet_signing_enabled": false,
+  "asset_transfer_enabled": false
+}

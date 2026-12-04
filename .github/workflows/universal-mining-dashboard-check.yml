@@ -1,0 +1,38 @@
+name: Universal Mining Dashboard Checks
+on:
+  push:
+    branches: [main, "enhancement/**", "feature/**"]
+    paths:
+      - "modules/mining.*"
+      - "modules/geometry.*"
+      - "modules/manifest.extensions.json"
+      - "miner/discovery-manifest.json"
+      - "ui/dashboard.js"
+      - ".github/workflows/universal-mining-dashboard-check.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "modules/mining.*"
+      - "modules/manifest.extensions.json"
+      - "miner/discovery-manifest.json"
+      - "ui/dashboard.js"
+      - ".github/workflows/universal-mining-dashboard-check.yml"
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check JavaScript syntax
+        run: |
+          node --check modules/mining.js
+          node --check modules/geometry.js
+          node --check ui/dashboard.js
+      - name: Validate additive extension manifests
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('modules/manifest.extensions.json','utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('miner/discovery-manifest.json','utf8'))"
