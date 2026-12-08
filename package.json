@@ -20,6 +20,8 @@
     "test:service": "node tests/security-service.test.mjs",
     "test:console": "node tests/security-console.test.mjs",
     "test:vpn": "node tests/vpn-plan.test.mjs",
+    "test:miner": "node --test tests/miner-concurrency.test.mjs",
+    "test:regtest": "node scripts/regtest-matrix.mjs",
     "check:csp": "node scripts/check-csp.mjs"
   }
 }
