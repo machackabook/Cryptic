@@ -1,0 +1,33 @@
+{
+  "schema": "cryptic.usb-sha256d.public-status.v1",
+  "snapshot_type": "AUDIT_SNAPSHOT",
+  "observed_date": "2026-12-11",
+  "is_live": false,
+  "fleet_state": "NOT_CONNECTED",
+  "public_evidence_count": 0,
+  "latest_verified_receipt": null,
+  "pool_state": "NOT_CONFIGURED",
+  "network_state": "NOT_ESTABLISHED",
+  "chain_state": "NOT_ESTABLISHED",
+  "observed_counts": {
+    "miner_telemetry_samples": 0,
+    "enrolled_relay_devices": 0,
+    "queued_relay_messages": 0,
+    "archived_receipt_objects": 0
+  },
+  "source_links": [
+    {
+      "label": "CRYPTIC USB SHA256d gateway source review",
+      "url": "https://github.com/Azazeleous/CRYPTIC/pull/71"
+    },
+    {
+      "label": "Golden Atlas receipt verifier review",
+      "url": "https://github.com/Azazeleous/The-Golden-Atlas-Forge/pull/7"
+    },
+    {
+      "label": "NEXUS Core mTLS provider review",
+      "url": "https://github.com/machackabook/Nexus_Core/pull/11"
+    }
+  ],
+  "publication_note": "This is a static audit snapshot, not live telemetry. No physical USB miner is currently evidenced as enrolled. No pool-accepted share, network-accepted Bitcoin block, or chain confirmation is claimed."
+}
