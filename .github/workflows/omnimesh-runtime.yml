@@ -1,0 +1,32 @@
+name: GAIA OMNIMESH Runtime
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "compute/omnimesh_runtime.py"
+      - "compute/tests/test_omnimesh_runtime.py"
+      - "docs/GAIA-OMNIMESH-RUNTIME-V1.md"
+      - ".github/workflows/omnimesh-runtime.yml"
+  push:
+    branches: [main, "feat/gaia-omnimesh-evolutionthread-quine-v1"]
+    paths:
+      - "compute/omnimesh_runtime.py"
+      - "compute/tests/test_omnimesh_runtime.py"
+      - ".github/workflows/omnimesh-runtime.yml"
+permissions:
+  contents: read
+jobs:
+  python-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile runtime and tests
+        run: python -m py_compile compute/omnimesh_runtime.py compute/tests/test_omnimesh_runtime.py
+      - name: Run deterministic runtime tests
+        run: python -m unittest compute.tests.test_omnimesh_runtime -v
+      - name: Check patch whitespace
+        run: git diff --check
