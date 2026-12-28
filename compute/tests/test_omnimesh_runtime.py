@@ -32,6 +32,24 @@ class RuntimeTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             runtime.promote(proposal, authorized=False, cain_passed=True, abel_passed=True)
         self.assertEqual(runtime.state, "REJECTED")
+        self.assertEqual(runtime.receipts[-1].status, "REJECTED")
+
+    def test_evolution_rejects_changed_promotion_payload(self):
+        runtime = EvolutionThread()
+        proposal = b"candidate"
+        runtime.propose(proposal)
+        runtime.validate(proposal, [lambda value: True, lambda value: len(value) > 0])
+        with self.assertRaises(ValidationError):
+            runtime.promote(b"tampered", authorized=True, cain_passed=True, abel_passed=True)
+        self.assertEqual(runtime.state, "REJECTED")
+
+    def test_evolution_requires_two_distinct_validators(self):
+        runtime = EvolutionThread()
+        proposal = b"candidate"
+        runtime.propose(proposal)
+        with self.assertRaises(ValidationError):
+            runtime.validate(proposal, [lambda value: True])
+        self.assertEqual(runtime.state, "REJECTED")
 
     def test_evolution_promotes_only_after_all_gates(self):
         runtime = EvolutionThread()
