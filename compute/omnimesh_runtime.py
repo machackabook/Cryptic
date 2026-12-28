@@ -88,6 +88,8 @@ class EvolutionThread:
     def __init__(self) -> None:
         self.state = "OBSERVED"
         self.receipts: list[RuntimeReceipt] = []
+        self._proposed_sha256: str | None = None
+        self._validated_sha256: str | None = None
 
     def _record(self, event: str, status: str, evidence: bytes) -> RuntimeReceipt:
         parent = hashlib.sha256(self.receipts[-1].canonical_bytes()).hexdigest() if self.receipts else None
@@ -96,27 +98,41 @@ class EvolutionThread:
         return receipt
 
     def propose(self, proposal: bytes) -> RuntimeReceipt:
-        if self.state != "OBSERVED" or not proposal:
+        if self.state != "OBSERVED" or not isinstance(proposal, bytes) or not proposal:
             raise ValidationError("proposal requires OBSERVED state and non-empty bytes")
+        self._proposed_sha256 = hashlib.sha256(proposal).hexdigest()
         self.state = "PROPOSED"
         return self._record("PROPOSE", "PENDING_VALIDATION", proposal)
 
     def validate(self, proposal: bytes, validators: Iterable[Callable[[bytes], bool]]) -> RuntimeReceipt:
         if self.state != "PROPOSED":
             raise ValidationError("validation requires PROPOSED state")
-        checks = list(validators)
-        if not checks or not all(check(proposal) is True for check in checks):
+        digest = hashlib.sha256(proposal).hexdigest() if isinstance(proposal, bytes) else ""
+        if digest != self._proposed_sha256:
             self.state = "REJECTED"
-            return self._record("VALIDATE", "REJECTED", proposal)
+            self._record("VALIDATE", "REJECTED", proposal if isinstance(proposal, bytes) else b"")
+            raise ValidationError("validation payload does not match the proposed bytes")
+        checks = list(validators)
+        if len({id(check) for check in checks}) < 2 or not all(check(proposal) is True for check in checks):
+            self.state = "REJECTED"
+            self._record("VALIDATE", "REJECTED", proposal)
+            raise ValidationError("validation requires two distinct independent validators to pass")
+        self._validated_sha256 = digest
         self.state = "VALIDATED"
         return self._record("VALIDATE", "PASSED", proposal)
 
     def promote(self, proposal: bytes, *, authorized: bool, cain_passed: bool, abel_passed: bool) -> RuntimeReceipt:
         if self.state != "VALIDATED":
             raise ValidationError("promotion requires VALIDATED state")
-        if not (authorized and cain_passed and abel_passed):
+        digest = hashlib.sha256(proposal).hexdigest() if isinstance(proposal, bytes) else ""
+        if digest != self._validated_sha256:
             self.state = "REJECTED"
-            return self._record("PROMOTE", "REJECTED", proposal)
+            self._record("PROMOTE", "REJECTED", proposal if isinstance(proposal, bytes) else b"")
+            raise ValidationError("promotion payload does not match the validated proposal")
+        if not (authorized is True and cain_passed is True and abel_passed is True):
+            self.state = "REJECTED"
+            self._record("PROMOTE", "REJECTED", proposal)
+            raise ValidationError("promotion requires explicit authorization and both independent gates")
         self.state = "PROMOTED"
         return self._record("PROMOTE", "PROMOTED", proposal)
 
