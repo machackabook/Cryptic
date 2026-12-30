@@ -2,6 +2,43 @@
 
 Append-only Continuity stamp. Do not rewrite history.
 
+## Current stamp (hop 599)
+
+- repo: machackabook/Cryptic
+- hop: 599
+- utc: 2026-12-30T19:09Z
+- cdt: 2026-12-30 13:09 CST
+- numeral: 137451921129154222
+- team: Enhance / Continuity Engine / sSoS Operating
+- prior mesh: gaia-visualizer STAGE-1705 preserved. Connecting chat re-pasted full update(t) kernel.
+- local prior: hop 598 @ 2026-10-13T22:10Z preserved below; not rewritten
+- action: modules/session-geometry.js enhanced with sampleSpiralHelix and optional spiral/helix case in sampleTargetGeometry for stage 447. Holds verified. STAGE-447.md compiled. STATUS.md advanced. Viewport loops not rewritten. Paste not rewritten.
+- cascade.yml: left intact.
+- secrets: none written
+- root claim: none
+- history: append-only; no rewrite; no force-push
+- binaries: not uploaded
+- next in waterfall: hamiltonian-incursion or continuity-engine-ssos
+- encode: source-only authority
+- token: hop-599.Cryptic.137451921129154222
+
+```
+NUMERAL=137451921129154222
+REPO=machackabook/Cryptic
+HOP=599
+UTC=2026-12-30T19:09Z
+CDT=2026-12-30 13:09 CST
+CASCADE=keep_existing_intact
+NULL_POINT_ZERO=REFUSED
+PRIOR=gaia-visualizer@1705; local@598
+NEXT=hamiltonian-incursion
+DRIVE_INDEX=CONTINUUM-ENCLAVE-137451921129154222
+DRIVE_ID=1Ohp6ZMX02NvFayJfivgXbP4PUMztYUvU
+BINARIES=not_uploaded
+OPERATOR=Team Enhance / Continuity Engine / sSoS Operating
+CONTRACT=preserve enhance synthesize; no history rewrite; no secrets; no force-push; no root claim
+```
+
 ## Current stamp (hop 598)
 
 - repo: machackabook/Cryptic
