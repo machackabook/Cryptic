@@ -78,6 +78,35 @@ export function mount(root) {
     return state;
   }
 
+  async function loadUsbMiningStatus() {
+    const statusNode = root.querySelector('#usbMiningStatus');
+    const evidenceNode = root.querySelector('#usbMiningEvidence');
+    if (!statusNode || !evidenceNode) return;
+    try {
+      const response = await fetch('https://crypticnews.org/living-ledger/v1/mining.status.public.json', {
+        cache: 'no-store',
+        credentials: 'omit',
+        redirect: 'error'
+      });
+      if (!response.ok) throw new Error('STATUS_HTTP_' + response.status);
+      const data = await response.json();
+      if (data?.schema !== 'cryptic.usb-sha256d.public-status.v1' ||
+          data?.snapshot_type !== 'AUDIT_SNAPSHOT' ||
+          typeof data?.fleet_state !== 'string') {
+        throw new Error('STATUS_SCHEMA_INVALID');
+      }
+      statusNode.textContent = data.fleet_state + ' · AUDIT SNAPSHOT ' + data.observed_date;
+      evidenceNode.textContent = String(data.public_evidence_count) +
+        ' published receipts · pool: ' + data.pool_state +
+        ' · network: ' + data.network_state +
+        ' · chain: ' + data.chain_state +
+        ' · ' + (data.is_live === true ? 'LIVE STATUS' : 'STATIC AUDIT SNAPSHOT — NOT LIVE TELEMETRY');
+    } catch (error) {
+      statusNode.textContent = 'STATUS UNAVAILABLE';
+      evidenceNode.textContent = 'No current public status could be verified. This page does not infer device connectivity.';
+    }
+  }
+
   async function discover(event) {
     event?.preventDefault();
     const state = render();
@@ -152,4 +181,5 @@ export function mount(root) {
   window.addEventListener('cryptic:terminal-ready', render);
   window.addEventListener('cryptic:guardian-state', render);
   render();
+  loadUsbMiningStatus();
 }
