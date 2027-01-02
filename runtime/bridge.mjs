@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import http from 'node:http';
 import { timingSafeEqual, randomUUID } from 'node:crypto';
+import { verifyCCPPLedger } from './ccpp-policy.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { mkdir, appendFile } from 'node:fs/promises';
@@ -15,6 +16,7 @@ const GATEWAY=process.env.CRYPTIC_GATEWAY || 'https://api.crypticnews.org';
 const DATA_DIR=path.join(ROOT,'.cryptic');
 const BUS_LOG=path.join(DATA_DIR,'bus.jsonl');
 const TELEMETRY_LOG=path.join(DATA_DIR,'telemetry.jsonl');
+const CCPP_LEDGER=path.join(DATA_DIR,'ccpp-ledger.jsonl');
 
 if (!TOKEN || Buffer.byteLength(TOKEN)<32 || !['127.0.0.1','localhost','::1'].includes(HOST) || !Number.isInteger(PORT) || PORT<1 || PORT>65535 || new URL(GATEWAY).protocol!=='https:') {
   console.error('CRYPTIC_BRIDGE_TOKEN is required.');
@@ -82,7 +84,8 @@ const ACTIONS={
   'runtime.info': async()=>({root:ROOT,platform:process.platform,arch:process.arch,node:process.version}),
   'git.status': async()=>git(['status','--short','--branch']),
   'git.fetch': async()=>git(['fetch','--prune','--tags']),
-  'git.pull-ff': async()=>git(['pull','--ff-only'])
+  'git.pull-ff': async()=>git(['pull','--ff-only']),
+  'ccpp.verify-ledger': async()=>verifyCCPPLedger(CCPP_LEDGER)
 };
 
 async function appendFrame(frame){

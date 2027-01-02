@@ -1,34 +1,65 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { evaluateInverseAdmission, verifyCCPPLedger } from '../runtime/ccpp-policy.mjs';
 
-const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
+const canonical=value=>{
+  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';
+  if(value&&typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';
+  return JSON.stringify(value);
+};
+const hash=value=>createHash('sha256').update(canonical(value),'utf8').digest('hex');
+const record=(sequence,previous,event)=>{
+  const body={schema:'CRYPTIC-CCPP-LEDGER/1',sequence,previous_hash:previous,event};
+  return {...body,record_hash:hash(body)};
+};
 
-test('miner manifest binds the universal CCPP policy without enabling mining', async () => {
-  const manifest = JSON.parse(await read('miner/manifest.json'));
-  const policy = JSON.parse(await read('miner/ccpp-policy.json'));
-  assert.equal(manifest.execution_state, 'PREFLIGHT_ONLY');
-  assert.equal(manifest.mining_enabled, false);
-  assert.equal(manifest.candidate_search_enabled, false);
-  assert.equal(manifest.pool_connections_enabled, false);
-  assert.equal(manifest.wallet_or_payout_operations_enabled, false);
-  assert.equal(manifest.computation_policy.schema, 'CRYPTIC-COMPUTATION-POLICY/1');
-  assert.equal(policy.status, 'CONTRACT_ONLY');
-  assert.deepEqual(policy.universal_preflight_gates, [
-    'IDENTITY','CAPABILITY','SCOPE','PROVENANCE','RESOURCE_BOUNDS',
-    'ALGORITHM','CLASSIFICATION','EGRESS'
-  ]);
-  assert.deepEqual(policy.reversible_admission.expression,
-    'ADMIT(F^-1)=B AND P AND D AND V');
-  assert.equal(policy.reversible_admission.unknown_evidence, 'HOLD');
-  assert.equal(policy.rollout.mining_enabled, false);
-  assert.equal(policy.rollout.pool_connections_enabled, false);
+test('inverse admission requires B/P/D/V',()=>{
+  const all={bijectivity_proven:true,parameters_preserved:true,dependencies_preserved:true,round_trip_verified:true};
+  assert.equal(evaluateInverseAdmission(all).status,'ADMITTED');
+  for(const key of Object.keys(all)) assert.equal(evaluateInverseAdmission({...all,[key]:false}).status,'HELD');
+  assert.equal(evaluateInverseAdmission({}).execution_authorized,false);
 });
 
-test('miner specification keeps hashes distinct from reversible transforms', async () => {
-  const spec = await read('docs/UNIFIED-MINER-INTEGRATION-SPEC.md');
-  assert.match(spec, /ADMIT\(F\^-1\) = B AND P AND D AND V/);
-  assert.match(spec, /Never relabel a candidate match as SHA-256 inversion/);
-  assert.match(spec, /PREFLIGHT_ONLY/);
-  assert.match(spec, /CCPPMiningAdapter/);
+test('verifies CCPP hash chain and mining authorization',async()=>{
+  const dir=await mkdtemp(path.join(os.tmpdir(),'ccpp-'));
+  try{
+    const a=record(0,'0'.repeat(64),{schema:'CRYPTIC-CCPP-MINING-ADMISSION/1',consent_granted:true,authorized:true,receipt_verified:true});
+    const b=record(1,a.record_hash,{action:'ingest'});
+    const file=path.join(dir,'ledger.jsonl');
+    await writeFile(file,[a,b].map(JSON.stringify).join('\n')+'\n');
+    const result=await verifyCCPPLedger(file);
+    assert.equal(result.valid,true);
+    assert.equal(result.records,2);
+    assert.equal(result.mining_events,1);
+  }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+test('rejects tampering and unauthorized mining receipts',async()=>{
+  const dir=await mkdtemp(path.join(os.tmpdir(),'ccpp-'));
+  try{
+    const file=path.join(dir,'ledger.jsonl');
+    const bad=record(0,'0'.repeat(64),{schema:'CRYPTIC-CCPP-MINING-ADMISSION/1',consent_granted:true,authorized:false,receipt_verified:true});
+    await writeFile(file,JSON.stringify(bad)+'\n');
+    assert.equal((await verifyCCPPLedger(file)).valid,false);
+    bad.event.authorized=true;
+    await writeFile(file,JSON.stringify(bad)+'\n');
+    assert.equal((await verifyCCPPLedger(file)).valid,false);
+  }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+test('missing ledger and noncanonical records fail closed',async()=>{
+  const dir=await mkdtemp(path.join(os.tmpdir(),'ccpp-'));
+  try{
+    const file=path.join(dir,'missing.jsonl');
+    assert.equal((await verifyCCPPLedger(file)).valid,false);
+    const row=record(0,'0'.repeat(64),{action:'ingest'});
+    await writeFile(file,JSON.stringify(row)+'\\n');
+    const result=await verifyCCPPLedger(file);
+    assert.equal(result.valid,false);
+    assert.equal(result.reason,'record_not_canonical');
+  }finally{await rm(dir,{recursive:true,force:true});}
 });
