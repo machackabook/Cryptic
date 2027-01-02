@@ -1,0 +1,42 @@
+name: Miner concurrency and regtest
+
+on:
+  pull_request:
+    paths:
+      - "miner/**"
+      - "scripts/regtest-matrix.mjs"
+      - "tests/miner-concurrency.test.mjs"
+      - "docs/MINER-CONCURRENCY-AND-REGTEST.md"
+      - ".github/workflows/miner-regtest.yml"
+  push:
+    branches: [main]
+    paths:
+      - "miner/**"
+      - "scripts/regtest-matrix.mjs"
+      - "tests/miner-concurrency.test.mjs"
+      - "docs/MINER-CONCURRENCY-AND-REGTEST.md"
+      - ".github/workflows/miner-regtest.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  concurrency-and-regtest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Bitcoin Core regtest daemon
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bitcoind
+          bitcoind --version
+      - name: Test concurrent session lifecycle and shard exclusivity
+        run: node --test tests/miner-concurrency.test.mjs
+      - name: Run concurrent isolated regtest nodes
+        env:
+          MINER_REGTEST_INSTANCES: "3"
+        run: node scripts/regtest-matrix.mjs
