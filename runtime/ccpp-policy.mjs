@@ -80,6 +80,6 @@ export async function verifyCCPPLedger(filePath){
       return invalid(String(error?.message||'record_invalid'),records,i+1,previous);
     }
   }
-  return {present:true,valid:true,records,mining_events,invalid_line:null,
+  return {present:true,valid:true,records,mining_events:miningEvents,invalid_line:null,
     reason:null,tail_hash:previous};
 }
